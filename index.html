@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Liga de Ping-Pong · Clasificación Elo</title>
   <meta name="description" content="Clasificación Elo de la liga de ping-pong de la universidad. Resultados en directo, rachas y evolución de cada jugador.">
-  <meta name="theme-color" content="#060a0f">
+  <meta name="theme-color" content="#05162e">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%93%3C/text%3E%3C/svg%3E">
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -14,11 +14,31 @@
       theme: {
         extend: {
           colors: {
-            ink: '#060a0f',
-            panel: '#0b1119'
+            ink: '#05162e',
+            panel: '#0a2342',
+            table: {
+              900: '#041226',
+              800: '#082b5a',
+              700: '#0b3870',
+              600: '#0e4585',
+              500: '#14589f'
+            },
+            ball: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12'
+            },
+            paddle: '#e5484d'
           },
           boxShadow: {
-            glow: '0 0 40px -12px rgba(163, 230, 53, .45)'
+            glow: '0 0 40px -12px rgba(251, 146, 60, .55)'
           }
         }
       }
@@ -31,44 +51,206 @@
     html { -webkit-text-size-adjust: 100%; }
 
     body {
-      background-color: #060a0f;
+      background-color: #041226;
       font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       text-rendering: optimizeLegibility;
     }
 
-    ::selection { background: rgba(163, 230, 53, .28); color: #fff; }
+    ::selection { background: rgba(251, 146, 60, .35); color: #fff; }
 
     ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-track { background: #060a0f; }
+    ::-webkit-scrollbar-track { background: #041226; }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, .12);
-      border: 2px solid #060a0f;
+      background: rgba(255, 255, 255, .16);
+      border: 2px solid #041226;
       border-radius: 999px;
     }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .2); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(251, 146, 60, .55); }
 
     .text-gradient {
-      background: linear-gradient(100deg, #d9f99d 0%, #a3e635 38%, #5eead4 100%);
+      background: linear-gradient(100deg, #ffe4c2 0%, #ffb35c 38%, #ff8a1e 78%, #ffd29a 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
-    .bg-grid {
-      background-image:
-        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
-      background-size: 64px 64px;
-      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 20%, transparent 78%);
-      mask-image: radial-gradient(ellipse 85% 65% at 50% 0%, #000 20%, transparent 78%);
+    /* ===== Fondo: mesa de ping-pong ===== */
+    .table-scene {
+      position: fixed;
+      inset: 0;
+      z-index: -10;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(120% 80% at 50% 0%, #0d2c55 0%, #071c3a 55%, #041226 100%);
+    }
+
+    .table-surface {
+      position: absolute;
+      inset: 14px;
+      border-radius: 10px;
+      border: 3px solid rgba(255, 255, 255, .72);
+      background:
+        radial-gradient(90% 70% at 22% 8%, rgba(255, 255, 255, .12) 0%, transparent 55%),
+        linear-gradient(155deg, #14589f 0%, #0e4585 38%, #0b3870 68%, #082b5a 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, .08),
+        inset 0 0 140px rgba(3, 14, 32, .55),
+        0 24px 80px rgba(0, 0, 0, .65);
+    }
+
+    .table-centerline {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .26));
+    }
+
+    .table-net {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 54%;
+      height: 30px;
+      transform: translateY(-50%);
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .24) 0 1px, transparent 1px 8px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .12) 0 1px, transparent 1px 6px);
+      opacity: .6;
+    }
+    .table-net::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 5px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, .75));
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .45);
+    }
+    .table-net::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 28px;
+      background: linear-gradient(180deg, rgba(2, 10, 24, .38), transparent);
+    }
+
+    .table-post {
+      position: absolute;
+      top: 54%;
+      width: 9px;
+      height: 46px;
+      transform: translateY(-50%);
+      border-radius: 3px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      box-shadow: 0 0 0 2px rgba(3, 14, 32, .35), 0 8px 12px rgba(0, 0, 0, .45);
+    }
+    .table-post-left { left: 5px; }
+    .table-post-right { right: 5px; }
+
+    .table-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(80% 60% at 50% 16%, transparent 0%, rgba(4, 16, 36, .22) 55%, rgba(3, 12, 28, .72) 100%),
+        linear-gradient(180deg, rgba(4, 14, 32, .35) 0%, transparent 24%, transparent 76%, rgba(3, 11, 26, .55) 100%);
+    }
+
+    .table-ball {
+      position: absolute;
+      top: 21%;
+      left: 3%;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 32% 30%, #fff6e3 0%, #ffd08a 28%, #ff9a2e 62%, #c2570a 100%);
+      box-shadow:
+        inset -3px -4px 8px rgba(120, 55, 0, .5),
+        0 0 30px rgba(255, 145, 40, .6),
+        0 16px 20px -10px rgba(0, 0, 0, .6);
+      animation: ball-drift 8s ease-in-out infinite;
+    }
+    .table-ball::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 30px);
+      width: 30px;
+      height: 9px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(2, 10, 24, .4);
+      filter: blur(3px);
+    }
+    @keyframes ball-drift {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(18px, 20px); }
+    }
+
+    /* Decoración del hero */
+    .hero-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .16);
+    }
+    .hero-ring-dashed {
+      inset: 20px;
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, .16);
+      animation: spin-slow 44s linear infinite;
+    }
+    @keyframes spin-slow { to { transform: rotate(360deg); } }
+    .hero-paddle { filter: drop-shadow(0 18px 22px rgba(2, 10, 24, .55)); }
+    .hero-ball {
+      background: radial-gradient(circle at 32% 30%, #fff6e3 0%, #ffd08a 28%, #ff9a2e 62%, #c2570a 100%);
+      box-shadow:
+        inset -2px -3px 6px rgba(120, 55, 0, .5),
+        0 0 28px rgba(255, 145, 40, .75),
+        0 10px 18px -8px rgba(0, 0, 0, .6);
+      animation: hero-bounce 3.2s ease-in-out infinite;
+    }
+    @keyframes hero-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 1100px) {
+      .table-ball { top: 76px; left: auto; right: 14px; width: 18px; height: 18px; }
+      .table-ball::after { top: calc(100% + 14px); width: 18px; height: 6px; }
+    }
+    @media (max-width: 640px) {
+      .table-surface { inset: 8px; }
+      .table-net { opacity: .4; }
+      .table-ball { display: none; }
     }
 
     .card {
       border-radius: 1.5rem;
-      border: 1px solid rgba(255, 255, 255, .08);
-      background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .022));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), 0 24px 60px -40px rgba(0, 0, 0, .9);
+      border: 1px solid rgba(255, 255, 255, .10);
+      background: linear-gradient(180deg, rgba(10, 38, 76, .88), rgba(5, 22, 46, .90));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 60px -40px rgba(0, 0, 0, .95);
+      backdrop-filter: blur(10px);
+    }
+
+    .card-highlight {
+      border-color: rgba(251, 146, 60, .34);
+      background:
+        radial-gradient(120% 130% at 100% 0%, rgba(251, 146, 60, .2) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(12, 42, 82, .92), rgba(5, 22, 46, .92));
+    }
+
+    .icon-chip-ball {
+      border-color: rgba(251, 146, 60, .35);
+      background: rgba(251, 146, 60, .14);
+      color: #fdba74;
     }
 
     .label {
@@ -77,21 +259,21 @@
       font-weight: 800;
       letter-spacing: .16em;
       text-transform: uppercase;
-      color: #94a3b8;
+      color: #9fb4d0;
     }
 
     .hint {
       margin-top: .375rem;
       font-size: 11px;
       line-height: 1.5;
-      color: #64748b;
+      color: #7f95b3;
     }
 
     .input {
       width: 100%;
       border-radius: .75rem;
-      border: 1px solid rgba(255, 255, 255, .10);
-      background: rgba(0, 0, 0, .28);
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(3, 14, 32, .5);
       padding: .625rem .875rem;
       font-size: .875rem;
       font-weight: 500;
@@ -99,11 +281,11 @@
       outline: none;
       transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
     }
-    .input::placeholder { color: #475569; font-weight: 400; }
+    .input::placeholder { color: #6b7f9c; font-weight: 400; }
     .input:focus {
-      border-color: rgba(163, 230, 53, .6);
-      background: rgba(0, 0, 0, .38);
-      box-shadow: 0 0 0 3px rgba(163, 230, 53, .12);
+      border-color: rgba(251, 146, 60, .7);
+      background: rgba(3, 14, 32, .68);
+      box-shadow: 0 0 0 3px rgba(251, 146, 60, .16);
     }
     .input:disabled { opacity: .55; cursor: not-allowed; }
     .input-invalid {
@@ -117,7 +299,7 @@
       padding-right: 2.5rem;
       cursor: pointer;
     }
-    select.input option { background: #0b1119; color: #e2e8f0; }
+    select.input option { background: #0a2342; color: #e2e8f0; }
 
     input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
     input[type="number"]::-webkit-outer-spin-button,
@@ -129,19 +311,19 @@
       justify-content: center;
       gap: .5rem;
       border-radius: .75rem;
-      border: 1px solid rgba(217, 249, 157, .5);
-      background: linear-gradient(135deg, #e4fbac 0%, #a3e635 55%, #84cc16 100%);
+      border: 1px solid rgba(255, 216, 166, .6);
+      background: linear-gradient(135deg, #ffd9a8 0%, #ff9a2e 48%, #f97316 100%);
       padding: .6875rem 1rem;
       font-size: .875rem;
       font-weight: 800;
-      color: #0a0f05;
-      box-shadow: 0 14px 30px -14px rgba(163, 230, 53, .7);
+      color: #2a1200;
+      box-shadow: 0 14px 30px -14px rgba(249, 115, 22, .75);
       transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
       cursor: pointer;
     }
-    .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 18px 34px -14px rgba(163, 230, 53, .8); }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 18px 34px -14px rgba(249, 115, 22, .85); }
     .btn-primary:active { transform: translateY(0); }
-    .btn-primary:focus-visible { outline: 2px solid #d9f99d; outline-offset: 2px; }
+    .btn-primary:focus-visible { outline: 2px solid #ffd9a8; outline-offset: 2px; }
     .btn-primary:disabled { opacity: .6; cursor: not-allowed; filter: none; transform: none; box-shadow: none; }
 
     .btn-ghost {
@@ -150,17 +332,17 @@
       justify-content: center;
       gap: .5rem;
       border-radius: .75rem;
-      border: 1px solid rgba(255, 255, 255, .10);
-      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .05);
       padding: .5rem .75rem;
       font-size: .75rem;
       font-weight: 700;
-      color: #cbd5e1;
+      color: #d5e2f2;
       transition: background .15s ease, border-color .15s ease, color .15s ease;
       cursor: pointer;
     }
-    .btn-ghost:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .2); color: #fff; }
-    .btn-ghost:focus-visible { outline: 2px solid rgba(163, 230, 53, .8); outline-offset: 2px; }
+    .btn-ghost:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .26); color: #fff; }
+    .btn-ghost:focus-visible { outline: 2px solid rgba(251, 146, 60, .85); outline-offset: 2px; }
     .btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
 
     .icon-chip {
@@ -169,9 +351,9 @@
       width: 2rem;
       height: 2rem;
       border-radius: .625rem;
-      border: 1px solid rgba(255, 255, 255, .08);
-      background: rgba(255, 255, 255, .04);
-      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .05);
+      color: #a9bdd6;
     }
 
     .pill {
@@ -179,14 +361,14 @@
       align-items: center;
       gap: .375rem;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .10);
-      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .05);
       padding: .25rem .625rem;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: .1em;
       text-transform: uppercase;
-      color: #94a3b8;
+      color: #b9cbe4;
       white-space: nowrap;
     }
 
@@ -195,7 +377,7 @@
       font-weight: 800;
       letter-spacing: .18em;
       text-transform: uppercase;
-      color: #64748b;
+      color: #8aa1bf;
     }
 
     .mod-badge {
@@ -209,8 +391,8 @@
       text-transform: uppercase;
       white-space: nowrap;
     }
-    .mod-11 { background: rgba(163, 230, 53, .10); color: #bef264; box-shadow: inset 0 0 0 1px rgba(163, 230, 53, .2); }
-    .mod-7 { background: rgba(56, 189, 248, .10); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .2); }
+    .mod-11 { background: rgba(251, 146, 60, .12); color: #fdba74; box-shadow: inset 0 0 0 1px rgba(251, 146, 60, .25); }
+    .mod-7 { background: rgba(125, 211, 252, .12); color: #7dd3fc; box-shadow: inset 0 0 0 1px rgba(125, 211, 252, .25); }
 
     .delta {
       display: inline-flex;
@@ -222,8 +404,8 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .delta-up { background: rgba(163, 230, 53, .10); color: #bef264; }
-    .delta-down { background: rgba(251, 113, 133, .10); color: #fda4af; }
+    .delta-up { background: rgba(251, 146, 60, .14); color: #fdba74; }
+    .delta-down { background: rgba(251, 113, 133, .12); color: #fda4af; }
 
     .streak {
       display: inline-flex;
@@ -237,22 +419,22 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .streak-win { background: rgba(163, 230, 53, .10); color: #bef264; }
-    .streak-loss { background: rgba(251, 113, 133, .10); color: #fda4af; }
-    .streak-none { color: #475569; }
+    .streak-win { background: rgba(251, 146, 60, .14); color: #fdba74; }
+    .streak-loss { background: rgba(251, 113, 133, .12); color: #fda4af; }
+    .streak-none { color: #5b7190; }
 
     .score-pill {
       display: inline-flex;
       align-items: center;
       border-radius: .375rem;
-      border: 1px solid rgba(255, 255, 255, .10);
-      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(3, 14, 32, .45);
       padding: .0625rem .375rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: #ecfccb;
+      color: #ffe4c2;
       white-space: nowrap;
     }
 
@@ -281,8 +463,8 @@
       align-items: center;
       justify-content: center;
       border-radius: .75rem;
-      border: 1px solid rgba(255, 255, 255, .08);
-      background: rgba(0, 0, 0, .25);
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(3, 14, 32, .4);
     }
 
     .nav-link {
@@ -290,10 +472,10 @@
       padding: .5rem .75rem;
       font-size: .75rem;
       font-weight: 700;
-      color: #94a3b8;
+      color: #a9bdd6;
       transition: background .15s ease, color .15s ease;
     }
-    .nav-link:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+    .nav-link:hover { background: rgba(255, 255, 255, .07); color: #fff; }
 
     .modality-btn {
       display: flex;
@@ -303,32 +485,32 @@
       border-radius: .75rem;
       padding: .625rem .75rem;
       border: 1px solid transparent;
-      color: #94a3b8;
+      color: #a9bdd6;
       transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
       cursor: pointer;
       user-select: none;
     }
-    .modality-btn:hover { background: rgba(255, 255, 255, .04); color: #e2e8f0; }
+    .modality-btn:hover { background: rgba(255, 255, 255, .06); color: #fff; }
     input:checked + .modality-btn {
-      background: linear-gradient(135deg, #e4fbac, #a3e635);
-      border-color: rgba(217, 249, 157, .65);
-      color: #0a0f05;
-      box-shadow: 0 10px 22px -14px rgba(163, 230, 53, .8);
+      background: linear-gradient(135deg, #ffd9a8, #fb923c 55%, #f97316);
+      border-color: rgba(255, 217, 168, .65);
+      color: #2a1200;
+      box-shadow: 0 10px 22px -14px rgba(249, 115, 22, .85);
     }
-    input:focus-visible + .modality-btn { outline: 2px solid rgba(163, 230, 53, .8); outline-offset: 2px; }
+    input:focus-visible + .modality-btn { outline: 2px solid rgba(251, 146, 60, .85); outline-offset: 2px; }
 
     .skeleton {
       position: relative;
       overflow: hidden;
       border-radius: .5rem;
-      background: rgba(255, 255, 255, .06);
+      background: rgba(255, 255, 255, .07);
     }
     .skeleton::after {
       content: "";
       position: absolute;
       inset: 0;
       transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .09), transparent);
       animation: shimmer 1.6s infinite;
     }
     @keyframes shimmer { 100% { transform: translateX(100%); } }
@@ -339,8 +521,8 @@
       gap: .625rem;
       width: min(92vw, 24rem);
       border-radius: .875rem;
-      border: 1px solid rgba(255, 255, 255, .10);
-      background: rgba(11, 17, 25, .94);
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(8, 28, 56, .94);
       padding: .75rem .875rem;
       font-size: .75rem;
       font-weight: 600;
@@ -372,10 +554,69 @@
       width: 3.25rem;
       height: 3.25rem;
       border-radius: 1rem;
-      border: 1px solid rgba(163, 230, 53, .18);
-      background: rgba(163, 230, 53, .07);
-      color: #bef264;
+      border: 1px solid rgba(251, 146, 60, .24);
+      background: rgba(251, 146, 60, .1);
+      color: #fdba74;
     }
+
+    .tab-btn {
+      display: flex;
+      flex: 1 1 0%;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      border-radius: .7rem;
+      border: 1px solid transparent;
+      padding: .5rem .75rem;
+      font-size: .8rem;
+      font-weight: 800;
+      letter-spacing: .01em;
+      color: #a9bdd6;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+    .tab-btn[aria-selected="true"] {
+      background: linear-gradient(135deg, #ffd9a8, #fb923c 55%, #f97316);
+      border-color: rgba(255, 217, 168, .65);
+      color: #2a1200;
+      box-shadow: 0 10px 22px -16px rgba(249, 115, 22, .9);
+    }
+    .tab-btn:focus-visible { outline: 2px solid rgba(251, 146, 60, .85); outline-offset: 2px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: .5rem;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: rgba(255, 255, 255, .04);
+      padding: .3rem .6rem;
+      font-size: 11px;
+      font-weight: 800;
+      color: #a9bdd6;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+      cursor: pointer;
+    }
+    .chip:hover { background: rgba(255, 255, 255, .09); color: #fff; }
+    .chip[aria-pressed="true"] {
+      background: rgba(251, 146, 60, .16);
+      border-color: rgba(251, 146, 60, .4);
+      color: #fdba74;
+    }
+    .chip:focus-visible { outline: 2px solid rgba(251, 146, 60, .85); outline-offset: 2px; }
+
+    .stat-tile {
+      border-radius: .75rem;
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(3, 14, 32, .32);
+      padding: .55rem .65rem;
+    }
+
+    .player-trigger { cursor: pointer; }
+    .player-trigger:focus-visible { outline: 2px solid rgba(251, 146, 60, .85); outline-offset: 2px; border-radius: .5rem; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -390,19 +631,23 @@
 
 <body class="min-h-screen bg-ink text-slate-200 antialiased">
 
-  <!-- Decorative background -->
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-    <div class="absolute -left-48 -top-48 h-[38rem] w-[38rem] rounded-full bg-lime-500/10 blur-3xl"></div>
-    <div class="absolute -right-48 top-1/3 h-[34rem] w-[34rem] rounded-full bg-cyan-500/10 blur-3xl"></div>
-    <div class="absolute bottom-0 left-1/3 h-[28rem] w-[28rem] rounded-full bg-emerald-500/[0.06] blur-3xl"></div>
-    <div class="bg-grid absolute inset-0"></div>
+  <!-- Fondo: mesa de ping-pong -->
+  <div class="table-scene" aria-hidden="true">
+    <div class="table-surface">
+      <div class="table-centerline"></div>
+      <div class="table-net"></div>
+      <span class="table-post table-post-left"></span>
+      <span class="table-post table-post-right"></span>
+    </div>
+    <div class="table-shade"></div>
+    <div class="table-ball"></div>
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-ink/80 backdrop-blur-xl">
+  <header class="sticky top-0 z-40 border-b border-white/[0.08] bg-ink/80 shadow-[0_10px_30px_-22px_rgba(0,0,0,.9)] backdrop-blur-xl">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-      <a href="#top" class="group flex items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400/70">
-        <span class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-lime-200 to-lime-400 text-slate-950 shadow-glow transition-transform group-hover:-rotate-6">
+      <a href="#top" class="group flex items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ball-400/70">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-ball-200 via-ball-400 to-ball-500 text-[#3a1a00] shadow-glow ring-2 ring-white/30 transition-transform group-hover:-rotate-12">
           <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9.5" cy="8.5" r="5.5"></circle>
             <path d="M13.4 12.4 20 19"></path>
@@ -411,7 +656,7 @@
         </span>
         <span class="leading-tight">
           <span class="block text-sm font-black uppercase tracking-[0.18em] text-white">PingPong</span>
-          <span class="block text-[10px] font-bold uppercase tracking-[0.3em] text-lime-300/80">Liga Elo</span>
+          <span class="block text-[10px] font-bold uppercase tracking-[0.3em] text-ball-300/80">Liga Elo</span>
         </span>
       </a>
 
@@ -419,6 +664,7 @@
         <a href="#clasificacion" class="nav-link">Clasificación</a>
         <a href="#registrar" class="nav-link">Registrar</a>
         <a href="#historial" class="nav-link">Historial</a>
+        <a href="#estadisticas" class="nav-link" data-tab-link="stats">Estadísticas</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -437,16 +683,57 @@
     </div>
   </header>
 
+  <!-- Section tabs -->
+  <div class="sticky top-16 z-30 border-b border-white/[0.08] bg-ink/85 backdrop-blur-xl">
+    <div class="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
+      <div class="flex w-full items-center gap-1 rounded-2xl border border-white/[0.12] bg-table-900/55 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,.06)] sm:w-auto sm:max-w-md" role="tablist" aria-label="Secciones de la liga">
+        <button type="button" id="tabLiga" role="tab" aria-selected="true" aria-controls="panelLiga" data-tab="liga" class="tab-btn">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
+            <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path>
+          </svg>
+          <span>Clasificación</span>
+        </button>
+        <button type="button" id="tabStats" role="tab" aria-selected="false" aria-controls="panelStats" data-tab="stats" class="tab-btn" tabindex="-1">
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"></path>
+            <path d="m7 14 4-4 4 4 5-6"></path>
+          </svg>
+          <span>Estadísticas</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <main id="top" class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+
+    <!-- Error banner -->
+    <div id="errorBanner" class="mt-5 hidden items-start gap-3 rounded-2xl border border-rose-400/20 bg-rose-400/[0.07] p-4" role="alert">
+      <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-rose-400/10 text-rose-300">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+          <path d="M12 9v4M12 17h.01"></path>
+        </svg>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-bold text-rose-100">No se pudieron cargar los datos</p>
+        <p id="errorMessage" class="mt-0.5 text-xs leading-relaxed text-rose-200/70">Comprueba tu conexión e inténtalo de nuevo.</p>
+      </div>
+      <button type="button" id="retryBtn" class="shrink-0 rounded-lg border border-rose-300/20 bg-rose-300/10 px-3 py-1.5 text-xs font-bold text-rose-100 transition hover:bg-rose-300/20">
+        Reintentar
+      </button>
+    </div>
+
+    <div id="panelLiga" role="tabpanel" aria-labelledby="tabLiga" tabindex="0">
 
     <!-- Hero -->
     <section class="fade-up pt-10 sm:pt-14">
       <div class="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl">
-          <p class="inline-flex items-center gap-2 rounded-full border border-lime-400/15 bg-lime-400/[0.06] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-lime-300">
+          <p class="inline-flex items-center gap-2 rounded-full border border-ball-400/15 bg-ball-400/[0.06] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-ball-300">
             <span class="relative flex h-1.5 w-1.5">
-              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-400 opacity-60"></span>
-              <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-lime-400"></span>
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-ball-400 opacity-60"></span>
+              <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-ball-400"></span>
             </span>
             Liga interna · Universidad
           </p>
@@ -476,18 +763,34 @@
         </div>
 
         <div class="hidden shrink-0 lg:block" aria-hidden="true">
-          <div class="relative h-44 w-44">
-            <div class="absolute inset-0 rounded-full bg-lime-400/10 blur-2xl"></div>
-            <div class="absolute inset-4 rounded-full border border-lime-300/20"></div>
-            <div class="absolute inset-10 rounded-full border border-dashed border-white/10"></div>
-            <div class="absolute left-1/2 top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gradient-to-br from-lime-200 to-lime-400 text-slate-950 shadow-glow">
-              <svg class="h-11 w-11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9.5" cy="8.5" r="5.5"></circle>
-                <path d="M13.4 12.4 20 19"></path>
-              </svg>
-            </div>
-            <span class="absolute right-0 top-2 h-3 w-3 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.8)]"></span>
-            <span class="absolute bottom-3 left-0 h-2 w-2 rounded-full bg-lime-300/80"></span>
+          <div class="relative h-52 w-52">
+            <div class="absolute inset-0 rounded-full bg-ball-500/20 blur-3xl"></div>
+            <div class="hero-ring"></div>
+            <div class="hero-ring hero-ring-dashed"></div>
+            <svg class="hero-paddle absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 overflow-visible" viewBox="0 0 120 150" fill="none">
+              <defs>
+                <radialGradient id="paddleRubber" cx="0.35" cy="0.28" r="0.85">
+                  <stop offset="0" stop-color="#ff7b72"></stop>
+                  <stop offset="0.45" stop-color="#e5484d"></stop>
+                  <stop offset="1" stop-color="#8f1d2c"></stop>
+                </radialGradient>
+                <linearGradient id="paddleWood" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f6cf9b"></stop>
+                  <stop offset="0.55" stop-color="#d99a55"></stop>
+                  <stop offset="1" stop-color="#9c642f"></stop>
+                </linearGradient>
+              </defs>
+              <g transform="rotate(28 60 75)">
+                <rect x="52" y="86" width="16" height="54" rx="7" fill="url(#paddleWood)" stroke="#6b3f1a" stroke-width="2"></rect>
+                <rect x="49.5" y="126" width="21" height="14" rx="6" fill="url(#paddleWood)" stroke="#6b3f1a" stroke-width="2"></rect>
+                <path d="M53.5 102h13M53.5 108h13M53.5 114h13" stroke="rgba(107,63,26,.45)" stroke-width="1.5" stroke-linecap="round"></path>
+                <ellipse cx="60" cy="54" rx="40" ry="45" fill="url(#paddleWood)" stroke="#8b5a2b" stroke-width="3"></ellipse>
+                <ellipse cx="60" cy="52" rx="38" ry="43" fill="url(#paddleRubber)" stroke="#7f1d2b" stroke-width="2"></ellipse>
+                <path d="M35 41c5-12 15-20 27-22" stroke="rgba(255,255,255,.3)" stroke-width="3.5" stroke-linecap="round"></path>
+              </g>
+            </svg>
+            <span class="hero-ball absolute right-3 top-2 h-9 w-9 rounded-full"></span>
+            <span class="absolute bottom-5 left-3 h-2 w-2 rounded-full bg-white/60"></span>
           </div>
         </div>
       </div>
@@ -515,8 +818,9 @@
           <p class="stat-label">Partidos</p>
           <span class="icon-chip">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-              <path d="M3 10h18M9 10v10"></path>
+              <circle cx="9.5" cy="8.5" r="5.5"></circle>
+              <path d="M13.4 12.4 20 19"></path>
+              <circle cx="17.2" cy="4.8" r="1.6" fill="currentColor" stroke="none"></circle>
             </svg>
           </span>
         </div>
@@ -524,19 +828,19 @@
         <p class="mt-0.5 text-[11px] text-slate-500">sets registrados</p>
       </div>
 
-      <div class="card relative overflow-hidden border-lime-400/20 bg-lime-400/[0.055] p-4 sm:p-5">
-        <div aria-hidden="true" class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-lime-400/15 blur-2xl"></div>
+      <div class="card card-highlight relative overflow-hidden p-4 sm:p-5">
+        <div aria-hidden="true" class="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-ball-400/20 blur-2xl"></div>
         <div class="relative flex items-start justify-between gap-2">
-          <p class="stat-label text-lime-300/70">Líder</p>
-          <span class="icon-chip border-lime-400/20 bg-lime-400/10 text-lime-300">
+          <p class="stat-label text-ball-300/80">Líder</p>
+          <span class="icon-chip icon-chip-ball">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
               <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path>
             </svg>
           </span>
         </div>
-        <p id="statLeader" class="relative mt-3 truncate text-xl font-black tracking-tight text-lime-100 sm:text-2xl">—</p>
-        <p id="statLeaderSub" class="relative mt-0.5 text-[11px] text-lime-300/60">Sin datos aún</p>
+        <p id="statLeader" class="relative mt-3 truncate text-xl font-black tracking-tight text-ball-100 sm:text-2xl">—</p>
+        <p id="statLeaderSub" class="relative mt-0.5 text-[11px] text-ball-300/60">Sin datos aún</p>
       </div>
 
       <div class="card p-4 sm:p-5">
@@ -554,35 +858,18 @@
       </div>
     </section>
 
-    <!-- Error banner -->
-    <div id="errorBanner" class="mt-6 hidden items-start gap-3 rounded-2xl border border-rose-400/20 bg-rose-400/[0.07] p-4" role="alert">
-      <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-rose-400/10 text-rose-300">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
-          <path d="M12 9v4M12 17h.01"></path>
-        </svg>
-      </span>
-      <div class="min-w-0 flex-1">
-        <p class="text-sm font-bold text-rose-100">No se pudieron cargar los datos</p>
-        <p id="errorMessage" class="mt-0.5 text-xs leading-relaxed text-rose-200/70">Comprueba tu conexión e inténtalo de nuevo.</p>
-      </div>
-      <button type="button" id="retryBtn" class="shrink-0 rounded-lg border border-rose-300/20 bg-rose-300/10 px-3 py-1.5 text-xs font-bold text-rose-100 transition hover:bg-rose-300/20">
-        Reintentar
-      </button>
-    </div>
-
     <!-- Main grid -->
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
 
       <!-- Standings -->
-      <section id="clasificacion" class="card scroll-mt-20 overflow-hidden lg:col-span-2" aria-labelledby="standingsTitle">
+      <section id="clasificacion" class="card scroll-mt-32 overflow-hidden lg:col-span-2" aria-labelledby="standingsTitle">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] p-4 sm:p-5">
           <div>
             <h2 id="standingsTitle" class="flex items-center gap-2 text-lg font-black tracking-tight text-white">
               Clasificación
-              <span class="rounded-md border border-lime-400/20 bg-lime-400/10 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-lime-300">Elo</span>
+              <span class="rounded-md border border-ball-400/20 bg-ball-400/10 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-ball-300">Elo</span>
             </h2>
-            <p class="mt-0.5 text-[11px] text-slate-500">Actualizada <span id="standingsUpdated">al cargar</span> · desempate por victorias</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">Actualizada <span id="standingsUpdated">al cargar</span> · desempate por victorias<span class="hidden sm:inline"> · toca un jugador para ver su ficha</span></p>
           </div>
           <div class="flex items-center gap-2">
             <span id="playerCountPill" class="pill">0 jugadores</span>
@@ -664,7 +951,7 @@
       </section>
 
       <!-- Register form -->
-      <section id="registrar" class="card h-fit scroll-mt-20 overflow-hidden" aria-labelledby="formTitle">
+      <section id="registrar" class="card h-fit scroll-mt-32 overflow-hidden" aria-labelledby="formTitle">
         <div class="border-b border-white/[0.07] p-4 sm:p-5">
           <h2 id="formTitle" class="flex items-center gap-2 text-lg font-black tracking-tight text-white">
             Registrar partido
@@ -753,7 +1040,7 @@
             <label for="pinInput" class="label">PIN de administración</label>
             <div class="relative mt-2">
               <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" class="input pr-11" placeholder="••••" autocomplete="off">
-              <button type="button" id="togglePin" class="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-500 transition hover:bg-white/[0.06] hover:text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400/70" aria-label="Mostrar PIN" aria-pressed="false">
+              <button type="button" id="togglePin" class="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-500 transition hover:bg-white/[0.06] hover:text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-ball-400/70" aria-label="Mostrar PIN" aria-pressed="false">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
@@ -781,7 +1068,7 @@
     </div>
 
     <!-- History -->
-    <section id="historial" class="card mt-6 scroll-mt-20 overflow-hidden" aria-labelledby="historyTitle">
+    <section id="historial" class="card mt-6 scroll-mt-32 overflow-hidden" aria-labelledby="historyTitle">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] p-4 sm:p-5">
         <div>
           <h2 id="historyTitle" class="flex items-center gap-2 text-lg font-black tracking-tight text-white">
@@ -794,6 +1081,35 @@
           <p class="mt-0.5 text-[11px] text-slate-500">Los últimos encuentros, con su impacto en el Elo.</p>
         </div>
         <span id="historyCount" class="pill">0 partidos</span>
+      </div>
+
+      <!-- History filters -->
+      <div class="flex flex-wrap items-end gap-2.5 border-b border-white/[0.06] px-4 py-3 sm:px-5">
+        <div class="min-w-0 flex-1 sm:max-w-[230px]">
+          <label for="historyPlayerFilter" class="label">Jugador</label>
+          <div class="relative mt-1.5">
+            <select id="historyPlayerFilter" class="input !py-2 text-xs">
+              <option value="">Todos los jugadores</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="label">Modalidad</span>
+          <div class="mt-1.5 flex items-center gap-1.5" role="group" aria-label="Filtrar historial por modalidad">
+            <button type="button" class="chip" data-history-modality="all" aria-pressed="true">Todos</button>
+            <button type="button" class="chip" data-history-modality="11" aria-pressed="false">A 11</button>
+            <button type="button" class="chip" data-history-modality="7" aria-pressed="false">A 7</button>
+          </div>
+        </div>
+        <button type="button" id="historyClearFilters" class="btn-ghost mb-0.5 hidden">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+          Limpiar
+        </button>
       </div>
 
       <div id="historySkeleton" class="space-y-3 p-4 sm:p-5" aria-hidden="true">
@@ -834,7 +1150,7 @@
     <section class="mt-6 grid gap-4 md:grid-cols-3" aria-label="Cómo funciona el sistema Elo">
       <div class="card p-5">
         <div class="flex items-center gap-2.5">
-          <span class="icon-chip text-lime-300">
+          <span class="icon-chip text-ball-300">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
             </svg>
@@ -872,9 +1188,9 @@
           <h3 class="text-sm font-bold text-white">Factor K ponderado</h3>
         </div>
         <div class="mt-3 space-y-2">
-          <div class="flex items-center justify-between rounded-lg border border-lime-400/15 bg-lime-400/[0.06] px-3 py-2">
+          <div class="flex items-center justify-between rounded-lg border border-ball-400/15 bg-ball-400/[0.06] px-3 py-2">
             <span class="text-xs font-semibold text-slate-300">A 11 puntos</span>
-            <span class="text-xs font-black text-lime-300">K = 36</span>
+            <span class="text-xs font-black text-ball-300">K = 36</span>
           </div>
           <div class="flex items-center justify-between rounded-lg border border-sky-400/15 bg-sky-400/[0.06] px-3 py-2">
             <span class="text-xs font-semibold text-slate-300">A 7 puntos</span>
@@ -884,12 +1200,54 @@
         <p class="mt-2 text-[11px] leading-relaxed text-slate-500">Los sets largos tienen un 50 % más de impacto en la clasificación.</p>
       </div>
     </section>
+    </div><!-- /panelLiga -->
+
+    <!-- Estadísticas y jugadores -->
+    <div id="panelStats" role="tabpanel" aria-labelledby="tabStats" tabindex="0" class="hidden">
+      <section class="fade-up pt-8 sm:pt-10" aria-labelledby="statsTitle">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 rounded-full border border-cyan-400/15 bg-cyan-400/[0.06] px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-cyan-300">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path>
+                <path d="m7 14 4-4 4 4 5-6"></path>
+              </svg>
+              Análisis de la liga
+            </p>
+            <h1 id="statsTitle" class="mt-3 text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
+              Estadísticas y <span class="text-gradient">jugadores</span>
+            </h1>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">
+              Ficha completa de cada jugador, récords de la liga y evolución del Elo partido a partido.
+            </p>
+          </div>
+          <div class="w-full shrink-0 sm:w-72">
+            <label for="profileSelect" class="label">Jugador</label>
+            <div class="relative mt-2">
+              <select id="profileSelect" class="input" disabled>
+                <option>Cargando jugadores…</option>
+              </select>
+              <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="statsEmpty" class="hidden mt-5"></div>
+
+      <div id="statsContent">
+        <div id="profileMount" class="mt-5"></div>
+        <div id="recordsMount" class="mt-6"></div>
+      </div>
+    </div>
   </main>
 
-  <footer class="border-t border-white/[0.06] bg-black/20">
+  <footer class="border-t border-white/[0.08] bg-ink/70 backdrop-blur-xl">
     <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-8 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
       <div class="flex items-center gap-2.5">
-        <span class="grid h-8 w-8 place-items-center rounded-lg bg-lime-300/15 text-lime-300">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-ball-400/20 text-ball-300 ring-1 ring-ball-300/30">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="9.5" cy="8.5" r="5.5"></circle>
             <path d="M13.4 12.4 20 19"></path>
@@ -929,7 +1287,12 @@
         lastUpdated: null,
         error: null,
         historyVisible: CONFIG.HISTORY_PAGE_SIZE,
-        playerSelectionTouched: false
+        playerSelectionTouched: false,
+        tab: 'liga',
+        profiles: new Map(),
+        selectedPlayerKey: null,
+        historyFilterPlayer: '',
+        historyFilterModality: 'all'
       };
 
       const $ = (id) => document.getElementById(id);
@@ -975,6 +1338,19 @@
         historyCount: $('historyCount'),
         loadMoreBtn: $('loadMoreBtn'),
         historyShown: $('historyShown'),
+        historyPlayerFilter: $('historyPlayerFilter'),
+        historyClearFilters: $('historyClearFilters'),
+        historyModalityBtns: Array.from(document.querySelectorAll('[data-history-modality]')),
+
+        tabLiga: $('tabLiga'),
+        tabStats: $('tabStats'),
+        panelLiga: $('panelLiga'),
+        panelStats: $('panelStats'),
+        profileSelect: $('profileSelect'),
+        profileMount: $('profileMount'),
+        recordsMount: $('recordsMount'),
+        statsContent: $('statsContent'),
+        statsEmpty: $('statsEmpty'),
 
         lastUpdated: $('lastUpdated'),
         liveDot: $('liveDot'),
@@ -1010,7 +1386,7 @@
       }
 
       const AVATAR_GRADIENTS = [
-        ['#84cc16', '#16a34a'],
+        ['#fb923c', '#e5484d'],
         ['#06b6d4', '#2563eb'],
         ['#a855f7', '#4f46e5'],
         ['#f59e0b', '#dc2626'],
@@ -1025,7 +1401,7 @@
         }
         const [from, to] = AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
         const ring = isLeader
-          ? 'box-shadow:0 0 0 1px rgba(163,230,53,.6), 0 0 18px -4px rgba(163,230,53,.6);'
+          ? 'box-shadow:0 0 0 1px rgba(251,146,60,.75), 0 0 18px -4px rgba(251,146,60,.7);'
           : '';
         return `background:linear-gradient(135deg,${from},${to});${ring}`;
       }
@@ -1339,6 +1715,663 @@
           return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
         });
       }
+
+      /* ============================================================
+         ESTADÍSTICAS DERIVADAS (100 % en el cliente)
+         ============================================================ */
+      function formatPercent(wins, played) {
+        return played ? `${Math.round((wins / played) * 100)}%` : '—';
+      }
+
+      function formatDecimal(value) {
+        return Number.isFinite(value) ? value.toFixed(1).replace('.', ',') : '—';
+      }
+
+      // Devuelve null si el marcador no es utilizable. Nunca rompe el resto del cálculo.
+      function parseScoreStats(match) {
+        const score = match && match.marcador;
+        if (!score || !Number.isInteger(score.winner) || !Number.isInteger(score.loser)) return null;
+        if (score.winner < 0 || score.loser < 0) return null;
+        if (score.winner > 99 || score.loser > 99) return null;
+        if (score.winner <= score.loser) return null;
+        return {
+          winner: score.winner,
+          loser: score.loser,
+          diff: score.winner - score.loser,
+          total: score.winner + score.loser
+        };
+      }
+
+      function buildProfiles() {
+        const profiles = new Map();
+
+        function ensure(key) {
+          let profile = profiles.get(key);
+          if (profile) return profile;
+          const player = state.playersByKey.get(key);
+          profile = {
+            key,
+            name: player ? player.name : key,
+            elo: player ? player.elo : CONFIG.BASE_ELO,
+            played: 0,
+            wins: 0,
+            losses: 0,
+            scoreMatches: 0,
+            pointsFor: 0,
+            pointsAgainst: 0,
+            winRun: 0,
+            bestWinStreak: 0,
+            history: [{ elo: CONFIG.BASE_ELO, match: null, opponent: '', opponentElo: null, won: null, scoreLabel: '' }],
+            modalities: {
+              11: { played: 0, wins: 0, losses: 0 },
+              7: { played: 0, wins: 0, losses: 0 }
+            },
+            rivals: new Map()
+          };
+          profiles.set(key, profile);
+          return profile;
+        }
+
+        function addRival(profile, opponentKey, opponentName, result) {
+          let rival = profile.rivals.get(opponentKey);
+          if (!rival) {
+            rival = { key: opponentKey, name: opponentName, played: 0, wins: 0, losses: 0 };
+            profile.rivals.set(opponentKey, rival);
+          }
+          rival.name = opponentName;
+          rival.played += 1;
+          if (result === 'win') rival.wins += 1;
+          else rival.losses += 1;
+        }
+
+        for (const match of state.matches) {
+          const winner = ensure(match.winnerKey);
+          const loser = ensure(match.loserKey);
+          const winnerModality = winner.modalities[match.modalidad]
+            || (winner.modalities[match.modalidad] = { played: 0, wins: 0, losses: 0 });
+          const loserModality = loser.modalities[match.modalidad]
+            || (loser.modalities[match.modalidad] = { played: 0, wins: 0, losses: 0 });
+
+          winner.played += 1;
+          winner.wins += 1;
+          winnerModality.played += 1;
+          winnerModality.wins += 1;
+          winner.winRun += 1;
+          winner.bestWinStreak = Math.max(winner.bestWinStreak, winner.winRun);
+
+          loser.played += 1;
+          loser.losses += 1;
+          loserModality.played += 1;
+          loserModality.losses += 1;
+          loser.winRun = 0;
+
+          const scoreLabel = match.marcador ? match.marcador.label : '—';
+          winner.history.push({
+            elo: match.winnerAfter,
+            match,
+            opponent: match.perdedor,
+            opponentElo: match.loserBefore,
+            won: true,
+            scoreLabel
+          });
+          loser.history.push({
+            elo: match.loserAfter,
+            match,
+            opponent: match.ganador,
+            opponentElo: match.winnerBefore,
+            won: false,
+            scoreLabel
+          });
+
+          addRival(winner, match.loserKey, match.perdedor, 'win');
+          addRival(loser, match.winnerKey, match.ganador, 'loss');
+
+          const score = parseScoreStats(match);
+          if (score) {
+            winner.scoreMatches += 1;
+            winner.pointsFor += score.winner;
+            winner.pointsAgainst += score.loser;
+            loser.scoreMatches += 1;
+            loser.pointsFor += score.loser;
+            loser.pointsAgainst += score.winner;
+          }
+        }
+
+        return profiles;
+      }
+
+      function eloExtreme(profile, mode) {
+        let best = profile.history[0];
+        for (const point of profile.history) {
+          if (mode === 'max' ? point.elo > best.elo : point.elo < best.elo) best = point;
+        }
+        return best;
+      }
+
+      function eloPointSummary(point) {
+        if (!point || !point.match) {
+          return { text: 'Inicio de la liga · 1200 Elo', date: 'Antes del primer partido' };
+        }
+        const date = formatMatchDate(point.match.date, point.match.fechaRaw);
+        return {
+          text: `${point.won ? 'Victoria' : 'Derrota'} ${point.scoreLabel} vs ${point.opponent}`,
+          date: date.full
+        };
+      }
+
+      function buildRecords() {
+        let activeStreak = null;
+        let bestEver = null;
+
+        for (const player of state.players) {
+          if (player.streak > 0 && (!activeStreak || player.streak > activeStreak.streak)) {
+            activeStreak = player;
+          }
+          const profile = state.profiles.get(player.key);
+          const streak = profile ? profile.bestWinStreak : 0;
+          if (streak > 0 && (!bestEver || streak > bestEver.streak)) {
+            bestEver = { player, streak };
+          }
+        }
+
+        let giantKiller = null;
+        let blowout = null;
+        let closest = null;
+
+        for (const match of state.matches) {
+          if (!giantKiller) {
+            giantKiller = match;
+          } else {
+            const upset = match.loserBefore - match.winnerBefore;
+            const bestUpset = giantKiller.loserBefore - giantKiller.winnerBefore;
+            if (match.delta > giantKiller.delta || (match.delta === giantKiller.delta && upset > bestUpset)) {
+              giantKiller = match;
+            }
+          }
+
+          const score = parseScoreStats(match);
+          if (!score) continue;
+
+          if (!blowout
+            || score.diff > blowout.score.diff
+            || (score.diff === blowout.score.diff && score.total > blowout.score.total)) {
+            blowout = { match, score };
+          }
+          if (!closest
+            || score.diff < closest.score.diff
+            || (score.diff === closest.score.diff && score.total > closest.score.total)) {
+            closest = { match, score };
+          }
+        }
+
+        return { activeStreak, bestEver, giantKiller, blowout, closest };
+      }
+
+      function evolutionChartSvg(profile, availableWidth = 520) {
+        const points = profile.history;
+        const W = Math.max(240, Math.min(640, Math.round(availableWidth || 520)));
+        const H = Math.round(Math.min(240, Math.max(170, W * 0.42)));
+        const pad = { l: 38, r: 12, t: 14, b: 26 };
+        const values = points.map((point) => point.elo);
+        let min = Math.min(...values);
+        let max = Math.max(...values);
+
+        if (max - min < 24) {
+          const mid = (max + min) / 2;
+          min = mid - 12;
+          max = mid + 12;
+        } else {
+          const margin = (max - min) * 0.16;
+          min -= margin;
+          max += margin;
+        }
+        min = Math.round(min);
+        max = Math.round(max);
+
+        const plotW = W - pad.l - pad.r;
+        const plotH = H - pad.t - pad.b;
+        const xFor = (index) => (points.length === 1
+          ? pad.l + plotW / 2
+          : pad.l + (index / (points.length - 1)) * plotW);
+        const yFor = (elo) => pad.t + (1 - (elo - min) / (max - min)) * plotH;
+
+        const coords = points.map((point, index) => [xFor(index), yFor(point.elo)]);
+        const linePath = coords
+          .map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`)
+          .join(' ');
+        const baseY = (pad.t + plotH).toFixed(1);
+        const areaPath = `${linePath} L${coords[coords.length - 1][0].toFixed(1)} ${baseY} L${coords[0][0].toFixed(1)} ${baseY} Z`;
+
+        const gridLines = [max, (max + min) / 2, min].map((value) => {
+          const y = yFor(value).toFixed(1);
+          return `
+            <line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="rgba(255,255,255,.09)" stroke-width="1"></line>
+            <text x="${pad.l - 8}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" fill="#8aa1bf" font-size="10" font-family="ui-monospace, monospace">${Math.round(value)}</text>`;
+        }).join('');
+
+        const flatLine = points.length === 1
+          ? `<line x1="${pad.l}" y1="${coords[0][1].toFixed(1)}" x2="${W - pad.r}" y2="${coords[0][1].toFixed(1)}" stroke="#fb923c" stroke-width="2" stroke-dasharray="4 6" opacity=".55"></line>`
+          : '';
+
+        const markerFor = (point, color) => {
+          const index = points.indexOf(point);
+          if (index === -1) return '';
+          const [x, y] = coords[index];
+          const summary = eloPointSummary(point);
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${color}" stroke="#05162e" stroke-width="1.5"><title>${escapeHtml(`${point.elo} Elo · ${summary.text} · ${summary.date}`)}</title></circle>`;
+        };
+
+        const last = points[points.length - 1];
+        const lastCoord = coords[coords.length - 1];
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" class="h-auto w-full" role="img" aria-label="Evolución del Elo de ${escapeAttr(profile.name)} partido a partido">
+            <defs>
+              <linearGradient id="eloFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fb923c" stop-opacity=".3"></stop>
+                <stop offset="100%" stop-color="#fb923c" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            ${gridLines}
+            ${flatLine}
+            <path d="${areaPath}" fill="url(#eloFill)"></path>
+            <path d="${linePath}" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+            ${markerFor(eloExtreme(profile, 'max'), '#fdba74')}
+            ${markerFor(eloExtreme(profile, 'min'), '#fda4af')}
+            <circle cx="${lastCoord[0].toFixed(1)}" cy="${lastCoord[1].toFixed(1)}" r="4.5" fill="#ffedd5" stroke="#05162e" stroke-width="1.5"><title>${escapeHtml(`${last.elo} Elo actual`)}</title></circle>
+          </svg>`;
+      }
+
+      function statTileHtml(label, value, extra = '') {
+        return `
+          <div class="stat-tile">
+            <p class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-500">${label}</p>
+            <p class="mt-1 text-base font-black leading-none tabular-nums text-white">${value}</p>
+            ${extra ? `<p class="mt-1 text-[9px] leading-tight text-slate-500">${extra}</p>` : ''}
+          </div>`;
+      }
+
+      function modalityStatHtml(modality, stats) {
+        const isEleven = modality === 11;
+        const border = isEleven ? 'border-ball-400/15' : 'border-sky-400/15';
+        const background = isEleven ? 'bg-ball-400/[0.05]' : 'bg-sky-400/[0.05]';
+        const text = isEleven ? 'text-ball-300' : 'text-sky-300';
+        const k = isEleven ? 'K=36' : 'K=24';
+        return `
+          <div class="rounded-xl border ${border} ${background} p-3">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider ${text}">A ${modality}</span>
+              <span class="text-[9px] font-bold text-slate-500">${k}</span>
+            </div>
+            <p class="mt-1.5 text-base font-black leading-none tabular-nums text-white">${stats.wins}V–${stats.losses}D</p>
+            <p class="mt-1 text-[10px] text-slate-500">${stats.played} PJ · ${formatPercent(stats.wins, stats.played)} victorias</p>
+          </div>`;
+      }
+
+      function rivalRowHtml(label, rival, metric, noun) {
+        if (!rival) {
+          return `
+            <div class="py-2.5">
+              <p class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-500">${label}</p>
+              <p class="mt-1 text-xs font-semibold text-slate-600">Sin datos suficientes</p>
+            </div>`;
+        }
+        const balanceClass = rival.wins > rival.losses
+          ? 'text-ball-300'
+          : rival.wins < rival.losses ? 'text-rose-300' : 'text-slate-300';
+        const metricValue = metric === 'losses' ? rival.losses : metric === 'wins' ? rival.wins : rival.played;
+        return `
+          <button type="button" data-player-key="${escapeAttr(rival.key)}" class="player-trigger flex w-full items-center justify-between gap-2 rounded-lg py-2.5 text-left transition-colors hover:bg-white/[0.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ball-400/70">
+            <div class="min-w-0">
+              <p class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-500">${label}</p>
+              <p class="truncate text-sm font-bold text-white">${escapeHtml(rival.name)}</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <p class="text-xs font-black tabular-nums ${balanceClass}">${rival.wins}V–${rival.losses}D</p>
+              <p class="text-[10px] text-slate-500">${metricValue} ${noun}</p>
+            </div>
+          </button>`;
+      }
+
+      function profileHtml(profile, rank, totalPlayers, player, availableWidth = 520) {
+        const streak = player ? player.streak : 0;
+        const streakLabel = streak > 0 ? `${streak}V` : streak < 0 ? `${Math.abs(streak)}D` : '—';
+        const streakClass = streak > 0 ? 'streak-win' : streak < 0 ? 'streak-loss' : 'streak-none';
+
+        const maxPoint = eloExtreme(profile, 'max');
+        const minPoint = eloExtreme(profile, 'min');
+        const maxSummary = eloPointSummary(maxPoint);
+        const minSummary = eloPointSummary(minPoint);
+
+        const avgFor = profile.scoreMatches ? profile.pointsFor / profile.scoreMatches : null;
+        const diff = profile.pointsFor - profile.pointsAgainst;
+        const diffLabel = diff > 0 ? `+${diff}` : String(diff);
+        const sinceStart = profile.elo - CONFIG.BASE_ELO;
+
+        const rivals = [...profile.rivals.values()];
+        const byName = (a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+        const biggestRival = [...rivals]
+          .sort((a, b) => b.played - a.played || (b.wins + b.losses) - (a.wins + a.losses) || byName(a, b))[0] || null;
+        const nemesis = rivals
+          .filter((rival) => rival.losses > 0)
+          .sort((a, b) => b.losses - a.losses || b.played - a.played || byName(a, b))[0] || null;
+        const victim = rivals
+          .filter((rival) => rival.wins > 0)
+          .sort((a, b) => b.wins - a.wins || b.played - a.played || byName(a, b))[0] || null;
+
+        const lastPoint = profile.history[profile.history.length - 1];
+        const lastDate = lastPoint.match
+          ? formatMatchDate(lastPoint.match.date, lastPoint.match.fechaRaw).full
+          : 'Sin partidos';
+
+        return `
+          <section id="profileCard" class="card scroll-mt-32 overflow-hidden" aria-labelledby="profileName">
+            <div class="flex flex-wrap items-center gap-3 border-b border-white/[0.07] p-4 sm:p-5">
+              <span class="avatar !h-12 !w-12 !text-sm" style="${avatarStyle(profile.name, rank === 1)}">${escapeHtml(initials(profile.name))}</span>
+              <div class="min-w-0 flex-1">
+                <h2 id="profileName" class="truncate text-xl font-black tracking-tight text-white">${escapeHtml(profile.name)}</h2>
+                <p class="mt-0.5 text-[11px] text-slate-500">#${rank} de ${totalPlayers} · ${profile.played} ${profile.played === 1 ? 'partido' : 'partidos'} · ${formatPercent(profile.wins, profile.played)} victorias</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-slate-500">Elo actual</p>
+                <p class="text-3xl font-black leading-none tabular-nums ${rank === 1 ? 'text-ball-200' : 'text-white'}">${profile.elo}</p>
+                <p class="mt-1 text-[10px] font-bold tabular-nums ${sinceStart > 0 ? 'text-ball-300' : sinceStart < 0 ? 'text-rose-300' : 'text-slate-500'}">${sinceStart > 0 ? '+' : ''}${sinceStart} desde el inicio</p>
+              </div>
+            </div>
+
+            <div class="space-y-4 p-4 sm:p-5">
+              <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                ${statTileHtml('Partidos', profile.played)}
+                ${statTileHtml('Victorias', profile.wins)}
+                ${statTileHtml('Derrotas', profile.losses)}
+                ${statTileHtml('% victorias', formatPercent(profile.wins, profile.played))}
+                ${statTileHtml('Racha actual', `<span class="streak ${streakClass}">${streakLabel}</span>`)}
+                ${statTileHtml('Mejor racha', profile.bestWinStreak > 0 ? `${profile.bestWinStreak}V` : '—')}
+              </div>
+
+              <div class="grid gap-3 lg:grid-cols-2">
+                <div class="grid grid-cols-2 gap-2">
+                  ${modalityStatHtml(11, profile.modalities[11])}
+                  ${modalityStatHtml(7, profile.modalities[7])}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="rounded-xl border border-ball-400/15 bg-ball-400/[0.05] p-3">
+                    <p class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-ball-300/80">Elo máximo</p>
+                    <p class="mt-1 text-xl font-black leading-none tabular-nums text-ball-200">${maxPoint.elo}</p>
+                    <p class="mt-1.5 text-[10px] leading-snug text-slate-400">${escapeHtml(maxSummary.text)}</p>
+                    <p class="text-[10px] leading-snug text-slate-500">${escapeHtml(maxSummary.date)}</p>
+                  </div>
+                  <div class="rounded-xl border border-rose-400/15 bg-rose-400/[0.05] p-3">
+                    <p class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-rose-300/80">Elo mínimo</p>
+                    <p class="mt-1 text-xl font-black leading-none tabular-nums text-rose-200">${minPoint.elo}</p>
+                    <p class="mt-1.5 text-[10px] leading-snug text-slate-400">${escapeHtml(minSummary.text)}</p>
+                    <p class="text-[10px] leading-snug text-slate-500">${escapeHtml(minSummary.date)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                ${statTileHtml('Puntos a favor', profile.pointsFor)}
+                ${statTileHtml('Puntos en contra', profile.pointsAgainst)}
+                ${statTileHtml('Diferencial', diffLabel)}
+                ${statTileHtml('Media anotada', formatDecimal(avgFor), `${profile.scoreMatches} ${profile.scoreMatches === 1 ? 'marcador válido' : 'marcadores válidos'}`)}
+              </div>
+            </div>
+          </section>
+
+          <div class="mt-4 grid gap-4 lg:grid-cols-3">
+            <section class="card p-4 sm:p-5 lg:col-span-2" aria-labelledby="chartTitle">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 id="chartTitle" class="text-sm font-black text-white">Evolución del Elo</h3>
+                  <p class="text-[11px] text-slate-500">Partido a partido, desde los 1200 iniciales.</p>
+                </div>
+                <span class="pill">${profile.played} ${profile.played === 1 ? 'partido' : 'partidos'}</span>
+              </div>
+              <div class="mx-auto mt-3 max-w-[640px]">
+                <div id="eloChartMount">${evolutionChartSvg(profile, availableWidth)}</div>
+                <div class="mt-1 flex items-center justify-between gap-3 text-[10px] font-semibold text-slate-500">
+                  <span>Inicio · 1200</span>
+                  <span class="truncate">${escapeHtml(lastDate)}</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card p-4 sm:p-5" aria-labelledby="rivalsTitle">
+              <h3 id="rivalsTitle" class="text-sm font-black text-white">Rivales</h3>
+              <p class="text-[11px] text-slate-500">Mayor rival, némesis y víctima.</p>
+              <div class="mt-2 divide-y divide-white/[0.06]">
+                ${rivalRowHtml('Mayor rival', biggestRival, 'played', 'partidos')}
+                ${rivalRowHtml('Némesis', nemesis, 'losses', 'derrotas')}
+                ${rivalRowHtml('Víctima', victim, 'wins', 'victorias')}
+              </div>
+            </section>
+          </div>`;
+      }
+
+      const RECORD_ICONS = {
+        flame: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 3.5 4 4.5 4 8a4 4 0 0 1-8 0c0-1 .3-2 .8-2.8C8 9 7 11 7 13a5 5 0 0 0 10 0c0-4.5-3-6-5-11Z"></path><path d="M12 22a5 5 0 0 0 5-5"></path></svg>',
+        bolt: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"></path></svg>',
+        blast: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>',
+        target: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M3 12h2M19 12h2"></path></svg>'
+      };
+
+      function recordCardHtml({ label, icon, accent, headline, sub, foot, playerKey }) {
+        const tag = playerKey ? 'button' : 'div';
+        const attrs = playerKey
+          ? `type="button" data-player-key="${escapeAttr(playerKey)}" class="player-trigger card block w-full p-4 text-left transition-colors hover:border-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-ball-400/70"`
+          : 'class="card p-4"';
+        return `
+          <${tag} ${attrs}>
+            <span class="flex items-start justify-between gap-2">
+              <span class="text-[9px] font-extrabold uppercase tracking-[0.14em] text-slate-500">${label}</span>
+              <span class="shrink-0 ${accent}">${icon}</span>
+            </span>
+            <span class="mt-2 block truncate text-sm font-black text-white">${headline}</span>
+            <span class="mt-0.5 block text-[11px] font-semibold text-slate-400">${sub}</span>
+            ${foot ? `<span class="mt-1.5 block text-[10px] leading-snug text-slate-500">${foot}</span>` : ''}
+          </${tag}>`;
+      }
+
+      function recordsHtml(records) {
+        const { activeStreak, bestEver, giantKiller, blowout, closest } = records;
+        const cards = [];
+
+        cards.push(recordCardHtml({
+          label: 'En racha',
+          icon: RECORD_ICONS.flame,
+          accent: 'text-amber-300',
+          headline: activeStreak ? `${activeStreak.name} · ${activeStreak.streak}V` : 'Sin racha activa',
+          sub: activeStreak ? 'Victorias consecutivas ahora mismo' : 'Nadie gana dos seguidos',
+          foot: bestEver ? `Mejor racha histórica: ${bestEver.player.name} (${bestEver.streak}V)` : '',
+          playerKey: activeStreak ? activeStreak.key : null
+        }));
+
+        if (giantKiller) {
+          const date = formatMatchDate(giantKiller.date, giantKiller.fechaRaw).full;
+          cards.push(recordCardHtml({
+            label: 'Matagigantes',
+            icon: RECORD_ICONS.bolt,
+            accent: 'text-ball-300',
+            headline: `${giantKiller.ganador} +${giantKiller.delta} Elo`,
+            sub: `Venció a ${giantKiller.perdedor} (${giantKiller.loserBefore} Elo)`,
+            foot: `${giantKiller.marcador.label} · A ${giantKiller.modalidad} · ${date}`,
+            playerKey: giantKiller.winnerKey
+          }));
+        } else {
+          cards.push(recordCardHtml({
+            label: 'Matagigantes',
+            icon: RECORD_ICONS.bolt,
+            accent: 'text-ball-300',
+            headline: 'Sin datos',
+            sub: 'Registra un partido para calcularlo'
+          }));
+        }
+
+        if (blowout) {
+          const date = formatMatchDate(blowout.match.date, blowout.match.fechaRaw).full;
+          cards.push(recordCardHtml({
+            label: 'Mayor paliza',
+            icon: RECORD_ICONS.blast,
+            accent: 'text-rose-300',
+            headline: `${blowout.match.marcador.label} · +${blowout.score.diff}`,
+            sub: `${blowout.match.ganador} a ${blowout.match.perdedor}`,
+            foot: `${date} · diferencia de ${blowout.score.diff} puntos`,
+            playerKey: blowout.match.winnerKey
+          }));
+        } else {
+          cards.push(recordCardHtml({
+            label: 'Mayor paliza',
+            icon: RECORD_ICONS.blast,
+            accent: 'text-rose-300',
+            headline: 'Sin marcadores válidos',
+            sub: 'Se ignoran formatos raros o incompletos'
+          }));
+        }
+
+        if (closest) {
+          const date = formatMatchDate(closest.match.date, closest.match.fechaRaw).full;
+          cards.push(recordCardHtml({
+            label: 'Más ajustado',
+            icon: RECORD_ICONS.target,
+            accent: 'text-cyan-300',
+            headline: `${closest.match.marcador.label} · +${closest.score.diff}`,
+            sub: `${closest.match.ganador} a ${closest.match.perdedor}`,
+            foot: `${date} · ${closest.score.total} puntos en total`,
+            playerKey: closest.match.winnerKey
+          }));
+        } else {
+          cards.push(recordCardHtml({
+            label: 'Más ajustado',
+            icon: RECORD_ICONS.target,
+            accent: 'text-cyan-300',
+            headline: 'Sin marcadores válidos',
+            sub: 'Se ignoran formatos raros o incompletos'
+          }));
+        }
+
+        return cards.join('');
+      }
+
+      function statsEmptyHtml() {
+        if (state.error) {
+          return `
+            <div class="card flex flex-col items-center px-6 py-14 text-center">
+              <span class="empty-icon border-rose-400/20 bg-rose-400/[0.07] text-rose-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+              </span>
+              <h3 class="mt-4 text-base font-bold text-white">Sin datos para analizar</h3>
+              <p class="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">No se pudieron leer los partidos desde Google Sheets. Revisa tu conexión e inténtalo de nuevo.</p>
+              <button type="button" data-retry class="btn-primary mt-5">Reintentar</button>
+            </div>`;
+        }
+
+        return `
+          <div class="card flex flex-col items-center px-6 py-14 text-center">
+            <span class="empty-icon">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path>
+                <path d="m7 14 4-4 4 4 5-6"></path>
+              </svg>
+            </span>
+            <h3 class="mt-4 text-base font-bold text-white">Todavía no hay estadísticas</h3>
+            <p class="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">En cuanto se registre el primer partido aparecerán las fichas de jugadores, los récords y la evolución del Elo.</p>
+            <a href="#registrar" class="btn-primary mt-5">Registrar el primer partido</a>
+          </div>`;
+      }
+
+      function renderProfileContent() {
+        const ranked = getRankedPlayers();
+        const profile = state.profiles.get(state.selectedPlayerKey);
+        if (!profile) return;
+        const rank = ranked.findIndex((player) => player.key === profile.key) + 1;
+        const player = state.playersByKey.get(profile.key);
+        const availableWidth = els.profileMount.clientWidth || 520;
+        els.profileMount.innerHTML = profileHtml(profile, rank || 1, ranked.length, player, availableWidth);
+
+        // Segunda pasada: medimos el hueco real de la gráfica (ya visible) para dibujarla a escala 1:1.
+        const chartMount = $('eloChartMount');
+        if (chartMount && chartMount.clientWidth > 0) {
+          chartMount.innerHTML = evolutionChartSvg(profile, chartMount.clientWidth);
+        }
+
+        if (els.profileSelect.value !== profile.key) els.profileSelect.value = profile.key;
+      }
+
+      function renderRecords() {
+        const records = buildRecords();
+        els.recordsMount.innerHTML = `
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-black tracking-tight text-white">Récords de la liga</h2>
+              <p class="text-[11px] text-slate-500">Calculados en el navegador con los partidos cargados.</p>
+            </div>
+            <span class="pill">${state.matches.length} ${state.matches.length === 1 ? 'partido' : 'partidos'}</span>
+          </div>
+          <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            ${recordsHtml(records)}
+          </div>`;
+      }
+
+      function renderStatsTab() {
+        state.profiles = buildProfiles();
+        const ranked = getRankedPlayers();
+        const hasPlayers = ranked.length > 0;
+
+        els.statsContent.classList.toggle('hidden', !hasPlayers);
+        els.statsEmpty.classList.toggle('hidden', hasPlayers);
+        els.profileSelect.disabled = !hasPlayers;
+
+        if (!hasPlayers) {
+          els.profileSelect.innerHTML = '<option>Cargando jugadores…</option>';
+          els.statsEmpty.innerHTML = statsEmptyHtml();
+          return;
+        }
+
+        if (!state.selectedPlayerKey || !state.profiles.has(state.selectedPlayerKey)) {
+          state.selectedPlayerKey = ranked[0].key;
+        }
+
+        els.profileSelect.innerHTML = ranked
+          .map((player, index) => `<option value="${escapeAttr(player.key)}">${index + 1}. ${escapeHtml(player.name)} · ${player.elo}</option>`)
+          .join('');
+        els.profileSelect.value = state.selectedPlayerKey;
+
+        renderProfileContent();
+        renderRecords();
+      }
+
+      function openProfile(key) {
+        if (!key || !state.profiles.has(key)) return;
+        state.selectedPlayerKey = key;
+        setTab('stats');
+        requestAnimationFrame(() => {
+          const target = $('profileCard');
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      function setTab(tab, { scroll = false, updateHash = true } = {}) {
+        const isStats = tab === 'stats';
+        state.tab = isStats ? 'stats' : 'liga';
+
+        els.panelLiga.classList.toggle('hidden', isStats);
+        els.panelStats.classList.toggle('hidden', !isStats);
+        els.tabLiga.setAttribute('aria-selected', String(!isStats));
+        els.tabStats.setAttribute('aria-selected', String(isStats));
+        els.tabLiga.tabIndex = isStats ? -1 : 0;
+        els.tabStats.tabIndex = isStats ? 0 : -1;
+
+        // Al mostrarse, medimos el ancho real para dibujar la gráfica a escala legible.
+        if (isStats) renderProfileContent();
+
+        if (updateHash) {
+          const hash = isStats ? '#estadisticas' : '#liga';
+          if (location.hash !== hash) history.replaceState(null, '', hash);
+        }
+        if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
       /* ============================================================
          RENDERIZADO
          ============================================================ */
@@ -1350,7 +2383,7 @@
       };
 
       const TOAST_COLORS = {
-        success: 'text-lime-300',
+        success: 'text-ball-300',
         error: 'text-rose-300',
         warning: 'text-amber-300',
         info: 'text-cyan-300'
@@ -1368,7 +2401,7 @@
         element.innerHTML = `
           <span class="mt-0.5 shrink-0 ${TOAST_COLORS[type] || TOAST_COLORS.info}">${TOAST_ICONS[type] || TOAST_ICONS.info}</span>
           <p class="min-w-0 flex-1">${escapeHtml(message)}</p>
-          <button type="button" class="shrink-0 rounded-md p-0.5 text-slate-500 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-lime-400/70" aria-label="Cerrar aviso">
+          <button type="button" class="shrink-0 rounded-md p-0.5 text-slate-500 transition hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ball-400/70" aria-label="Cerrar aviso">
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
           </button>`;
 
@@ -1417,7 +2450,7 @@
           ? 'bg-rose-400'
           : state.loading
             ? 'bg-amber-300 animate-pulse'
-            : 'bg-lime-400';
+            : 'bg-ball-400';
         els.liveDot.className = `h-1.5 w-1.5 rounded-full ${dotClass}`;
         els.liveText.textContent = isError ? 'Sin conexión' : state.loading ? 'Actualizando' : 'En directo';
       }
@@ -1484,19 +2517,19 @@
           : `<span class="text-xs font-bold tabular-nums text-slate-500">${position}</span>`;
 
         return `
-          <tr class="group border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.03] ${isLeader ? 'bg-lime-400/[0.045]' : ''}">
+          <tr data-player-key="${escapeAttr(player.key)}" title="Ver ficha de ${escapeAttr(player.name)}" class="player-trigger group border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.03] ${isLeader ? 'bg-ball-400/[0.045]' : ''}">
             <td class="py-3 pl-4 pr-2 text-center sm:pl-5">${positionHtml}</td>
             <td class="px-2 py-3">
               <div class="flex min-w-0 items-center gap-2.5">
                 <span class="avatar" style="${avatarStyle(player.name, isLeader)}">${escapeHtml(initials(player.name))}</span>
                 <div class="min-w-0">
-                  <p class="truncate text-sm font-bold ${isLeader ? 'text-lime-100' : 'text-white'}" title="${escapeAttr(player.name)}">${escapeHtml(player.name)}</p>
-                  ${isLeader ? '<p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-lime-400/70">Líder</p>' : ''}
+                  <button type="button" data-player-key="${escapeAttr(player.key)}" class="block max-w-full truncate rounded text-left text-sm font-bold ${isLeader ? 'text-ball-100' : 'text-white'} hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ball-400/70" title="Ver ficha de ${escapeAttr(player.name)}">${escapeHtml(player.name)}</button>
+                  ${isLeader ? '<p class="text-[9px] font-extrabold uppercase tracking-[0.16em] text-ball-400/70">Líder</p>' : ''}
                 </div>
               </div>
             </td>
             <td class="px-2 py-3 text-right">
-              <span class="text-sm font-black tabular-nums ${isLeader ? 'text-lime-200' : 'text-white'}">${player.elo}</span>
+              <span class="text-sm font-black tabular-nums ${isLeader ? 'text-ball-200' : 'text-white'}">${player.elo}</span>
             </td>
             <td class="px-2 py-3 text-center text-xs font-semibold tabular-nums text-slate-400">${player.played}</td>
             <td class="px-2 py-3 text-center text-xs font-semibold tabular-nums text-slate-300">${player.wins}</td>
@@ -1505,7 +2538,7 @@
               <div class="flex items-center justify-end gap-2">
                 <span class="text-xs font-bold tabular-nums text-slate-300">${percentage}%</span>
                 <span class="hidden h-1 w-8 overflow-hidden rounded-full bg-white/10 lg:block">
-                  <span class="block h-full rounded-full bg-lime-400/80" style="width:${percentage}%"></span>
+                  <span class="block h-full rounded-full bg-ball-400/80" style="width:${percentage}%"></span>
                 </span>
               </div>
             </td>
@@ -1526,18 +2559,21 @@
           : `<span class="text-[11px] font-bold tabular-nums text-slate-500">${position}</span>`;
 
         return `
-          <article class="border-b border-white/[0.05] px-4 py-4 last:border-0 ${isLeader ? 'bg-gradient-to-r from-lime-400/[0.07] to-transparent' : ''}">
+          <article data-player-key="${escapeAttr(player.key)}" title="Ver ficha de ${escapeAttr(player.name)}" class="player-trigger border-b border-white/[0.05] px-4 py-4 transition-colors last:border-0 hover:bg-white/[0.02] ${isLeader ? 'bg-gradient-to-r from-ball-400/[0.07] to-transparent' : ''}">
             <div class="flex items-center gap-3">
               <div class="flex w-6 shrink-0 justify-center">${positionHtml}</div>
               <span class="avatar" style="${avatarStyle(player.name, isLeader)}">${escapeHtml(initials(player.name))}</span>
               <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-bold ${isLeader ? 'text-lime-100' : 'text-white'}" title="${escapeAttr(player.name)}">${escapeHtml(player.name)}</p>
+                <button type="button" data-player-key="${escapeAttr(player.key)}" class="block max-w-full truncate rounded text-left text-sm font-bold ${isLeader ? 'text-ball-100' : 'text-white'} focus:outline-none focus-visible:ring-2 focus-visible:ring-ball-400/70" title="Ver ficha de ${escapeAttr(player.name)}">${escapeHtml(player.name)}</button>
                 <p class="text-[10px] text-slate-500">${player.played} PJ · ${player.wins}V–${player.losses}D${isLeader ? ' · Líder' : ''}</p>
               </div>
               <div class="text-right">
-                <p class="text-lg font-black leading-none tabular-nums ${isLeader ? 'text-lime-200' : 'text-white'}">${player.elo}</p>
+                <p class="text-lg font-black leading-none tabular-nums ${isLeader ? 'text-ball-200' : 'text-white'}">${player.elo}</p>
                 <p class="mt-0.5 text-[9px] font-extrabold uppercase tracking-wider text-slate-500">Elo</p>
               </div>
+              <svg class="h-4 w-4 shrink-0 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 6 6 6-6 6"></path>
+              </svg>
             </div>
             <div class="mt-3 grid grid-cols-4 gap-1.5 rounded-xl border border-white/[0.06] bg-black/20 px-2 py-2 text-center">
               <div>
@@ -1580,7 +2616,19 @@
         els.standingsCards.innerHTML = ranked.map(cardHtml).join('');
       }
 
-      function historyEmptyHtml() {
+      function historyEmptyHtml(isFiltered = false) {
+        if (isFiltered) {
+          return `
+            <div class="flex flex-col items-center px-6 py-12 text-center">
+              <span class="empty-icon border-cyan-400/20 bg-cyan-400/[0.07] text-cyan-300">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              </span>
+              <h3 class="mt-3 text-sm font-bold text-white">Sin partidos con estos filtros</h3>
+              <p class="mt-1 max-w-sm text-xs leading-relaxed text-slate-500">Prueba con otro jugador u otra modalidad, o limpia los filtros para ver todo el historial.</p>
+              <button type="button" data-clear-filters class="btn-ghost mt-4">Limpiar filtros</button>
+            </div>`;
+        }
+
         if (state.error) {
           return `
             <div class="flex flex-col items-center px-6 py-12 text-center">
@@ -1617,7 +2665,7 @@
               </div>
               <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                 <span class="inline-flex items-center gap-1 font-bold text-white">
-                  <svg class="h-3.5 w-3.5 shrink-0 text-lime-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" title="Ganador">
+                  <svg class="h-3.5 w-3.5 shrink-0 text-ball-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" title="Ganador">
                     <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"></path>
                     <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"></path>
                   </svg>
@@ -1632,18 +2680,58 @@
           </article>`;
       }
 
+      function filteredMatches() {
+        const playerKey = state.historyFilterPlayer;
+        const modality = state.historyFilterModality;
+        return [...state.matches].reverse().filter((match) => {
+          if (playerKey && match.winnerKey !== playerKey && match.loserKey !== playerKey) return false;
+          if (modality !== 'all' && match.modalidad !== Number(modality)) return false;
+          return true;
+        });
+      }
+
+      function renderHistoryFilters() {
+        const previous = state.historyFilterPlayer;
+        const names = [...state.players].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+
+        els.historyPlayerFilter.innerHTML = '<option value="">Todos los jugadores</option>'
+          + names.map((player) => `<option value="${escapeAttr(player.key)}">${escapeHtml(player.name)}</option>`).join('');
+
+        if (previous && state.playersByKey.has(previous)) {
+          els.historyPlayerFilter.value = previous;
+        } else {
+          state.historyFilterPlayer = '';
+          els.historyPlayerFilter.value = '';
+        }
+
+        updateHistoryFilterUi();
+      }
+
+      function updateHistoryFilterUi() {
+        els.historyModalityBtns.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.historyModality === state.historyFilterModality));
+        });
+
+        const hasFilters = Boolean(state.historyFilterPlayer) || state.historyFilterModality !== 'all';
+        els.historyClearFilters.classList.toggle('hidden', !hasFilters);
+      }
+
       function renderHistory() {
         const total = state.matches.length;
+        const filtered = filteredMatches();
+        const isFiltered = Boolean(state.historyFilterPlayer) || state.historyFilterModality !== 'all';
         const showSkeleton = state.loading && total === 0;
 
-        els.historyCount.textContent = `${total} ${total === 1 ? 'partido' : 'partidos'}`;
+        els.historyCount.textContent = isFiltered
+          ? `${filtered.length} de ${total}`
+          : `${total} ${total === 1 ? 'partido' : 'partidos'}`;
         els.historySkeleton.classList.toggle('hidden', !showSkeleton);
-        els.historyEmpty.classList.toggle('hidden', total > 0 || showSkeleton);
 
         if (showSkeleton) {
           els.historyList.innerHTML = '';
           els.historyList.classList.add('hidden');
           els.historyFooter.classList.add('hidden');
+          els.historyEmpty.classList.add('hidden');
           return;
         }
 
@@ -1651,18 +2739,27 @@
           els.historyList.innerHTML = '';
           els.historyList.classList.add('hidden');
           els.historyFooter.classList.add('hidden');
-          els.historyEmpty.innerHTML = historyEmptyHtml();
+          els.historyEmpty.innerHTML = historyEmptyHtml(false);
+          els.historyEmpty.classList.remove('hidden');
           return;
         }
 
-        const reversed = [...state.matches].reverse();
-        const visible = reversed.slice(0, state.historyVisible);
-        const remaining = total - visible.length;
+        if (!filtered.length) {
+          els.historyList.innerHTML = '';
+          els.historyList.classList.add('hidden');
+          els.historyFooter.classList.add('hidden');
+          els.historyEmpty.innerHTML = historyEmptyHtml(true);
+          els.historyEmpty.classList.remove('hidden');
+          return;
+        }
+
+        const visible = filtered.slice(0, state.historyVisible);
+        const remaining = filtered.length - visible.length;
 
         els.historyEmpty.classList.add('hidden');
         els.historyList.innerHTML = visible.map(historyRowHtml).join('');
         els.historyList.classList.remove('hidden');
-        els.historyShown.textContent = `Mostrando ${visible.length} de ${total} ${total === 1 ? 'partido' : 'partidos'}`;
+        els.historyShown.textContent = `Mostrando ${visible.length} de ${filtered.length} ${filtered.length === 1 ? 'partido' : 'partidos'}`;
 
         if (remaining > 0) {
           els.historyFooter.classList.remove('hidden');
@@ -1670,6 +2767,15 @@
         } else {
           els.historyFooter.classList.add('hidden');
         }
+      }
+
+      function clearHistoryFilters() {
+        state.historyFilterPlayer = '';
+        state.historyFilterModality = 'all';
+        state.historyVisible = CONFIG.HISTORY_PAGE_SIZE;
+        els.historyPlayerFilter.value = '';
+        updateHistoryFilterUi();
+        renderHistory();
       }
 
       function syncNewInputs() {
@@ -1735,8 +2841,10 @@
         const ranked = getRankedPlayers();
         renderStats(ranked);
         renderStandings(ranked);
+        renderHistoryFilters();
         renderHistory();
         renderPlayerSelects();
+        renderStatsTab();
         renderMeta();
       }
 
@@ -2117,6 +3225,96 @@
 
       els.historyEmpty.addEventListener('click', (event) => {
         if (event.target.closest('[data-retry]')) manualRefresh();
+        if (event.target.closest('[data-clear-filters]')) clearHistoryFilters();
+      });
+
+      els.statsEmpty.addEventListener('click', (event) => {
+        if (event.target.closest('[data-retry]')) manualRefresh();
+      });
+
+      /* Pestañas */
+      els.tabLiga.addEventListener('click', () => setTab('liga'));
+      els.tabStats.addEventListener('click', () => setTab('stats', { scroll: true }));
+
+      [els.tabLiga, els.tabStats].forEach((tab) => {
+        tab.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          const next = state.tab === 'liga' ? 'stats' : 'liga';
+          setTab(next, { scroll: true });
+          (next === 'liga' ? els.tabLiga : els.tabStats).focus();
+        });
+      });
+
+      /* Ficha de jugador */
+      els.profileSelect.addEventListener('change', () => {
+        state.selectedPlayerKey = els.profileSelect.value;
+        renderProfileContent();
+      });
+
+      document.addEventListener('click', (event) => {
+        if (event.target.closest('a')) return;
+        const trigger = event.target.closest('[data-player-key]');
+        if (!trigger) return;
+        openProfile(trigger.dataset.playerKey);
+      });
+
+      /* Filtros del historial */
+      els.historyPlayerFilter.addEventListener('change', () => {
+        state.historyFilterPlayer = els.historyPlayerFilter.value;
+        state.historyVisible = CONFIG.HISTORY_PAGE_SIZE;
+        updateHistoryFilterUi();
+        renderHistory();
+      });
+
+      els.historyModalityBtns.forEach((button) => {
+        button.addEventListener('click', () => {
+          state.historyFilterModality = button.dataset.historyModality || 'all';
+          state.historyVisible = CONFIG.HISTORY_PAGE_SIZE;
+          updateHistoryFilterUi();
+          renderHistory();
+        });
+      });
+
+      els.historyClearFilters.addEventListener('click', clearHistoryFilters);
+
+      /* Enlaces internos que cruzan de pestaña */
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest('a[href^="#"]');
+        if (!link) return;
+        const target = link.getAttribute('href');
+
+        if (target === '#estadisticas') {
+          event.preventDefault();
+          setTab('stats', { scroll: true });
+          return;
+        }
+
+        if (['#clasificacion', '#registrar', '#historial'].includes(target) && state.tab !== 'liga') {
+          event.preventDefault();
+          setTab('liga');
+          requestAnimationFrame(() => {
+            const section = document.querySelector(target);
+            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        const hash = location.hash.toLowerCase();
+        if (hash === '#estadisticas') setTab('stats', { updateHash: false });
+        else if (['#liga', '#clasificacion', '#registrar', '#historial', '#top'].includes(hash)) {
+          setTab('liga', { updateHash: false });
+        }
+      });
+
+      let chartResizeFrame = 0;
+      window.addEventListener('resize', () => {
+        if (state.tab !== 'stats' || chartResizeFrame) return;
+        chartResizeFrame = requestAnimationFrame(() => {
+          chartResizeFrame = 0;
+          renderProfileContent();
+        });
       });
 
       window.addEventListener('online', () => {
@@ -2125,6 +3323,7 @@
 
       updateScorePreview();
       setPinIcon(false);
+      setTab(location.hash.toLowerCase() === '#estadisticas' ? 'stats' : 'liga', { updateHash: false });
       renderMeta();
       loadLeague();
 
